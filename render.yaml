@@ -3,7 +3,7 @@ services:
     name: nin-privacy-system
     env: python
     buildCommand: "./build.sh"
-    startCommand: "gunicorn nin_privacy_project.wsgi:application"
+    startCommand: gunicorn config.wsgi:application
     envVars:
       - key: PYTHON_VERSION
         value: 3.13.3
