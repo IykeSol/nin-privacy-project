@@ -1,0 +1,88 @@
+{% extends "base_authenticated.html" %}
+{% block title %}Event Detail{% endblock %}
+{% block header %}Access Event Detail{% endblock %}
+{% block content %}
+<div class="bg-white rounded-lg shadow p-6 max-w-3xl">
+    <h3 class="text-xl font-bold text-gray-800 mb-4">Verification Request</h3>
+    <dl class="grid grid-cols-2 gap-x-12 gap-y-4 text-sm">
+    <div>
+        <dt class="font-semibold text-gray-600">Timestamp</dt>
+        <dd class="text-gray-800">{{ event.timestamp }}</dd>
+    </div>
+
+    <div>
+        <dt class="font-semibold text-gray-600">Agency</dt>
+        <dd class="text-gray-800">{{ event.agency }}</dd>
+    </div>
+
+    <div>
+        <dt class="font-semibold text-gray-600">Role</dt>
+        <dd class="text-gray-800">{{ event.role }}</dd>
+    </div>
+
+    <div>
+        <dt class="font-semibold text-gray-600">Action</dt>
+        <dd class="text-gray-800">{{ event.action }}</dd>
+    </div>
+
+    <div class="col-span-2">
+        <dt class="font-semibold text-gray-600">NIN Hash</dt>
+        <dd class="text-gray-800 font-mono text-xs break-all">
+            {{ event.nin_hash }}
+        </dd>
+    </div>
+
+    <div>
+        <dt class="font-semibold text-gray-600">IP Address</dt>
+        <dd class="text-gray-800">{{ event.client_ip|default:"N/A" }}</dd>
+    </div>
+
+    <div>
+        <dt class="font-semibold text-gray-600">Device</dt>
+        <dd class="text-gray-800">{{ event.device_info }}</dd>
+    </div>
+
+    <div>
+        <dt class="font-semibold text-gray-600">Result</dt>
+        <dd>
+            {% if event.success %}
+            <span class="px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs font-semibold">Success</span>
+            {% else %}
+            <span class="px-2 py-1 bg-red-100 text-red-700 rounded-full text-xs font-semibold">Failed</span>
+            {% endif %}
+        </dd>
+    </div>
+
+    <div>
+        <dt class="font-semibold text-gray-600">Status</dt>
+        <dd>
+            {% if event.label == "SUSPICIOUS" %}
+            <span class="px-2 py-1 bg-red-100 text-red-700 rounded-full text-xs font-semibold">Suspicious</span>
+            {% else %}
+            <span class="px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs font-semibold">Compliant</span>
+            {% endif %}
+        </dd>
+    </div>
+
+    <div>
+        <dt class="font-semibold text-gray-600">Anomaly Score</dt>
+        <dd class="text-gray-800">{{ event.anomaly_score }}</dd>
+    </div>
+</dl>
+
+    <div class="mt-6 flex gap-3">
+    <a href="{% url 'logs' %}"
+       class="inline-flex items-center px-4 py-2 bg-gray-100 text-gray-700 rounded-md text-sm font-medium hover:bg-gray-200">
+        Back to Audit Logs
+    </a>
+
+    {% if event.action != "VERIFIED" %}
+    <a href="{% url 'mark_event_verified' event.id %}"
+       class="inline-flex items-center px-4 py-2 bg-accent text-white rounded-md text-sm font-medium hover:bg-blue-700">
+        Mark as Verified
+    </a>
+    {% endif %}
+</div>
+
+</div>
+{% endblock %}

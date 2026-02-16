@@ -1,0 +1,130 @@
+{% extends "base_authenticated.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block header %}Dashboard Overview{% endblock %}
+{% block content %}
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+    <div class="bg-white rounded-lg shadow p-6 border-l-4 border-accent">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-gray-600 text-sm font-medium">Total Events</p>
+                <p class="text-3xl font-bold text-gray-800 mt-2">{{ total_events }}</p>
+            </div>
+            <svg class="w-12 h-12 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+            </svg>
+        </div>
+    </div>
+    <div class="bg-white rounded-lg shadow p-6 border-l-4 border-danger">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-gray-600 text-sm font-medium">Active Alerts</p>
+                <p class="text-3xl font-bold text-gray-800 mt-2">{{ total_alerts }}</p>
+            </div>
+            <svg class="w-12 h-12 text-danger" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+            </svg>
+        </div>
+    </div>
+    <div class="bg-white rounded-lg shadow p-6 border-l-4 border-green-500">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-gray-600 text-sm font-medium">System Status</p>
+                <p class="text-xl font-bold text-green-600 mt-2">Operational</p>
+            </div>
+            <svg class="w-12 h-12 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+        </div>
+    </div>
+</div>
+
+<!-- NEW metrics row -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+    <div class="bg-white rounded-lg shadow p-4">
+        <h3 class="text-sm font-semibold text-gray-700">Model Accuracy</h3>
+        <p class="mt-2 text-2xl font-bold text-gray-900">
+            {% if latest_accuracy %}
+                {{ latest_accuracy.value|floatformat:2 }}%
+            {% else %}
+                N/A
+            {% endif %}
+        </p>
+    </div>
+
+    <div class="bg-white rounded-lg shadow p-4">
+        <h3 class="text-sm font-semibold text-gray-700">Last API Latency</h3>
+        <p class="mt-2 text-2xl font-bold text-gray-900">
+            {% if latest_latency %}
+                {{ latest_latency.value|floatformat:1 }} ms
+            {% else %}
+                N/A
+            {% endif %}
+        </p>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="bg-white rounded-lg shadow">
+        <div class="px-6 py-4 border-b border-gray-200">
+            <h3 class="text-lg font-bold text-gray-800">Recent Access Events</h3>
+        </div>
+        <div class="p-6">
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-4 py-3 text-left font-semibold text-gray-700">Time</th>
+                            <th class="px-4 py-3 text-left font-semibold text-gray-700">Agency</th>
+                            <th class="px-4 py-3 text-left font-semibold text-gray-700">Action</th>
+                            <th class="px-4 py-3 text-left font-semibold text-gray-700">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200">
+                        {% for e in events %}
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-4 py-3 text-gray-600">{{ e.timestamp|date:"H:i" }}</td>
+                            <td class="px-4 py-3 text-gray-800 font-medium">{{ e.agency }}</td>
+                            <td class="px-4 py-3 text-gray-600">{{ e.action }}</td>
+                            <td class="px-4 py-3">
+                                {% if e.label == "SUSPICIOUS" %}
+                                <span class="px-2 py-1 bg-red-100 text-red-700 rounded-full text-xs font-semibold">Suspicious</span>
+                                {% else %}
+                                <span class="px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs font-semibold">Compliant</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="px-4 py-8 text-center text-gray-500">No events yet</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-lg shadow">
+        <div class="px-6 py-4 border-b border-gray-200">
+            <h3 class="text-lg font-bold text-gray-800">Recent Alerts</h3>
+        </div>
+        <div class="p-6">
+            <div class="space-y-4">
+                {% for a in alerts %}
+                <div class="border border-red-200 bg-red-50 rounded-lg p-4">
+                    <div class="flex items-start">
+                        <svg class="w-5 h-5 text-red-600 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                        </svg>
+                        <div class="ml-3">
+                            <p class="font-semibold text-red-800">{{ a.reason }}</p>
+                            <p class="text-sm text-red-600 mt-1">{{ a.event.timestamp|date:"M d, H:i" }} - {{ a.event.agency }}</p>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-center text-gray-500 py-8">No alerts</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
